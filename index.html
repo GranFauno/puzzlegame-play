@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e5">
+  <link rel="icon" href="data:,">
+  <title>puzzleGame — выбор пазла</title>
+  <script type="module" crossorigin src="./assets/index-Cx8ow4tF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DU_qzE2C.css">
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-tram" viewBox="0 0 32 32"><path d="m11 5 5-3 5 3-5 3zM6 27l-2 2m22-2 2 2"/><rect x="6" y="8" width="20" height="17" rx="4"/><path d="M7 17h18m-9-8v8m-6 10h12"/><path d="M10 21h2m8 0h2"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 10a7.5 7.5 0 1 1 1 7M5 4v6h6"/></symbol>
+    <symbol id="i-picture" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.3"/><path d="m4 17 5-5 3 3 3-4 5 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="shell topline">
+      <div id="catalog-brand" class="wordmark"><span class="emblem"><svg class="icon" aria-hidden="true"><use href="#i-tram"/></svg></span>puzzleGame</div>
+      <a id="back-to-levels" class="wordmark" href="./" hidden><span class="emblem back-icon" aria-hidden="true">‹</span>К уровням</a>
+      <div class="tools">
+        <button id="assembly-mode" class="assembly-switch" type="button" role="switch" aria-checked="true" hidden>
+          <span>Режим простой сборки пазла</span>
+          <span class="assembly-track" aria-hidden="true"></span>
+          <span class="assembly-state" aria-hidden="true">Вкл.</span>
+        </button>
+        <div id="game-tools" class="tools" hidden>
+          <button id="sound" class="tool" aria-label="Звук" aria-pressed="true" title="Включить или выключить звук"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>Звук</span></button>
+          <button id="restart" class="tool" aria-label="Собрать заново" title="Собрать заново" disabled><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Заново</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="catalog" class="shell catalog" hidden>
+    <h1>Выберите пазл</h1>
+    <section id="available-levels" class="level-list" aria-label="Доступные уровни"></section>
+    <section class="planned" aria-labelledby="planned-title">
+      <h2 id="planned-title">Запланированные уровни</h2>
+      <ul id="planned-levels" class="planned-list"></ul>
+    </section>
+  </main>
+  <template id="level-card">
+    <article class="level-card">
+      <img class="level-cover" width="1008" height="672" loading="lazy" decoding="async" alt="">
+      <div class="level-details">
+        <h2 class="level-title"></h2>
+        <p class="level-size"></p>
+        <div class="level-progress" hidden>
+          <p><span class="level-progress-label">На месте</span> <strong></strong></p>
+          <progress aria-label="Детали на месте"></progress>
+        </div>
+        <a class="sample-button level-open"></a>
+      </div>
+    </article>
+  </template>
+  <main id="game" class="shell" hidden>
+    <div class="scene-head">
+      <div><h1 id="level-title">Утро на станции</h1><p id="objective" aria-live="polite">Перетащите детали из лотка и соберите станцию.</p></div>
+      <button id="reference" class="sample-button" aria-haspopup="dialog" disabled><svg class="icon" aria-hidden="true"><use href="#i-picture"/></svg>Образец</button>
+    </div>
+    <section class="workbench" aria-label="Стол для сборки">
+      <div id="play-area" class="play-area">
+        <div id="mat" class="mat" aria-busy="true">
+          <canvas id="board" aria-hidden="true"></canvas>
+          <canvas id="pieces" aria-hidden="true"></canvas>
+          <span class="key-tip" id="keyboard-hint">Стрелки — двигать. Enter — соединить. Backspace — в лоток.</span>
+        </div>
+        <div class="play-side">
+          <div id="tray" class="tray">
+            <div class="tray-head">
+              <div><h2 id="tray-title">Лоток <span id="tray-count"></span></h2>
+                <p class="tray-hint">Листайте вбок, тяните вверх</p>
+              </div>
+              <div class="tray-controls">
+                <button id="tray-back" class="tool" aria-label="Предыдущие детали" type="button" disabled><span aria-hidden="true">‹</span></button>
+                <button id="tray-forward" class="tool" aria-label="Следующие детали" type="button" disabled><span aria-hidden="true">›</span></button>
+              </div>
+            </div>
+            <span class="visually-hidden" id="tray-key-hint">Enter — вынуть деталь из лотка.</span>
+            <div id="tray-scroll" class="tray-scroll" role="group" aria-labelledby="tray-title">
+              <p class="tray-empty">Все детали на столе</p>
+            </div>
+          </div>
+          <div id="finish" hidden>
+            <div class="finish-ticket"><h2 id="trip-title">Первый рейс</h2><div class="finish-actions">
+              <button id="replay" class="sample-button" hidden>Повторить выезд</button>
+              <button id="pause-finale" class="tool" type="button" hidden>Пауза</button>
+              <button id="again" class="tool">Собрать ещё раз</button>
+            </div></div>
+          </div>
+        </div>
+        <div id="loading" role="status">Раскладываем детали…</div>
+      </div>
+      <footer class="bench-foot">
+        <div class="progress">
+          <span id="count" aria-live="polite"><span id="count-label">На месте</span> <strong></strong></span>
+          <progress id="progress-bar" aria-label="Детали на месте" value="0"></progress>
+          <span id="save-status" class="save-status" role="status" hidden></span>
+        </div>
+      </footer>
+    </section>
+    <canvas id="held-piece" aria-hidden="true" hidden></canvas>
+  </main>
+  <dialog id="sample-dialog" aria-labelledby="sample-title">
+    <div class="dialog-top"><h2 id="sample-title">Образец станции</h2><button class="tool" id="close" aria-label="Закрыть образец"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <canvas id="sample-image" width="1536" height="1024" role="img" aria-label="Бумажная станция с часами и освещённой кофейней слева. Справа трамвай у прямого выезда из депо."></canvas>
+  </dialog>
+  <dialog id="restart-dialog" aria-labelledby="restart-title" aria-describedby="restart-description">
+    <h2 id="restart-title">Начать заново?</h2>
+    <p id="restart-description">Текущая сборка будет сброшена.</p>
+    <div class="restart-actions">
+      <button id="cancel-restart" class="tool" type="button" autofocus>Продолжить сборку</button>
+      <button id="confirm-restart" class="sample-button" type="button">Начать заново</button>
+    </div>
+  </dialog>
+</body>
+</html>

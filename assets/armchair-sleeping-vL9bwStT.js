@@ -1,0 +1,1 @@
+var e=new URL(`armchair-sleeping-BsARUary.webp`,import.meta.url).href;export{e as default};

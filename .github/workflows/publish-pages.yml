@@ -1,0 +1,54 @@
+name: Publish puzzleGame
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: puzzlegame-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Check out the public site repository
+        uses: actions/checkout@v7
+        with:
+          repository: GranFauno/puzzlegame-play
+          ref: main
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          path: pages-output
+
+      - name: Publish the build
+        working-directory: pages-output
+        env:
+          PAGES_COMMIT_EMAIL: ${{ vars.PAGES_COMMIT_EMAIL }}
+        run: |
+          test -f ../dist/index.html
+          cp -a ../dist/. .
+          touch .nojekyll
+          git add --all
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name "GranFauno"
+          git config user.email "${PAGES_COMMIT_EMAIL:?Set PAGES_COMMIT_EMAIL}"
+          git commit -m "Publish puzzleGame"
+          git push origin HEAD:main

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f5f0e5">
   <link rel="icon" href="data:,">
   <title>puzzleGame — выбор пазла</title>
-  <script type="module" crossorigin src="./assets/index-Cx8ow4tF.js"></script>
+  <script type="module" crossorigin src="./assets/index-DDVRDygz.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DU_qzE2C.css">
 </head>
 <body>
@@ -60,7 +60,14 @@
   </template>
   <main id="game" class="shell" hidden>
     <div class="scene-head">
-      <div><h1 id="level-title">Утро на станции</h1><p id="objective" aria-live="polite">Перетащите детали из лотка и соберите станцию.</p></div>
+      <div>
+        <h1 id="level-title">Утро на станции</h1>
+        <p id="objective" aria-live="polite">Перетащите детали из лотка и соберите станцию.</p>
+        <div id="tutorial-coach" class="tutorial-coach" hidden>
+          <p id="tutorial-prompt" aria-live="polite"></p>
+          <button id="tutorial-help" class="tool" type="button" aria-haspopup="dialog">Подсказка</button>
+        </div>
+      </div>
       <button id="reference" class="sample-button" aria-haspopup="dialog" disabled><svg class="icon" aria-hidden="true"><use href="#i-picture"/></svg>Образец</button>
     </div>
     <section class="workbench" aria-label="Стол для сборки">
@@ -68,6 +75,7 @@
         <div id="mat" class="mat" aria-busy="true">
           <canvas id="board" aria-hidden="true"></canvas>
           <canvas id="pieces" aria-hidden="true"></canvas>
+          <span id="tutorial-spot" class="tutorial-spot" aria-hidden="true" hidden></span>
           <span class="key-tip" id="keyboard-hint">Стрелки — двигать. Enter — соединить. Backspace — в лоток.</span>
         </div>
         <div class="play-side">
@@ -88,6 +96,7 @@
           </div>
           <div id="finish" hidden>
             <div class="finish-ticket"><h2 id="trip-title">Первый рейс</h2><div class="finish-actions">
+              <button id="tutorial-cuts" class="sample-button" type="button" aria-haspopup="dialog" hidden>Какие ещё бывают разрезы?</button>
               <button id="replay" class="sample-button" hidden>Повторить выезд</button>
               <button id="pause-finale" class="tool" type="button" hidden>Пауза</button>
               <button id="again" class="tool">Собрать ещё раз</button>
@@ -108,6 +117,7 @@
   </main>
   <dialog id="sample-dialog" aria-labelledby="sample-title">
     <div class="dialog-top"><h2 id="sample-title">Образец станции</h2><button class="tool" id="close" aria-label="Закрыть образец"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p id="tutorial-sample-note" class="tutorial-sample-note" hidden>Найдите на картине мостик и кораблик. Затем закройте окно, чтобы вернуться к столу. Образец можно открыть снова в любой момент.</p>
     <canvas id="sample-image" width="1536" height="1024" role="img" aria-label="Бумажная станция с часами и освещённой кофейней слева. Справа трамвай у прямого выезда из депо."></canvas>
   </dialog>
   <dialog id="restart-dialog" aria-labelledby="restart-title" aria-describedby="restart-description">
@@ -116,6 +126,40 @@
     <div class="restart-actions">
       <button id="cancel-restart" class="tool" type="button" autofocus>Продолжить сборку</button>
       <button id="confirm-restart" class="sample-button" type="button">Начать заново</button>
+    </div>
+  </dialog>
+  <dialog id="tutorial-dialog" class="tutorial-dialog" aria-labelledby="tutorial-title" aria-describedby="tutorial-copy">
+    <p id="tutorial-step" class="tutorial-step"></p>
+    <h2 id="tutorial-title" tabindex="-1"></h2>
+    <div id="tutorial-copy" class="tutorial-copy"></div>
+    <div id="tutorial-actions" class="tutorial-actions">
+      <button id="tutorial-next" class="sample-button" type="button"></button>
+      <a class="tutorial-back" href="./">К уровням</a>
+    </div>
+    <div id="tutorial-result" class="tutorial-result" hidden>
+      <div id="tutorial-replay-option" class="tutorial-option">
+        <p id="tutorial-replay-description">Кораблик снова проплывёт весь путь от берега.</p>
+        <button id="tutorial-replay" class="tool tutorial-replay" type="button" aria-describedby="tutorial-replay-description">Повторить анимацию</button>
+      </div>
+      <div class="tutorial-option">
+        <p id="tutorial-cuts-description">Откроется сравнение стандартного и смешанного разрезов.</p>
+        <button id="tutorial-show-cuts" class="sample-button" type="button" aria-describedby="tutorial-cuts-description">Какие ещё бывают разрезы?</button>
+      </div>
+    </div>
+    <div id="tutorial-examples" hidden>
+      <div class="tutorial-example-list">
+        <section>
+          <h3>Стандартный</h3>
+          <p>Сетка с выступами и выемками. Такой разрез был в «Обучении».</p>
+          <div id="tutorial-standard" class="tutorial-pieces" role="group" aria-label="Три детали стандартного разреза"></div>
+        </section>
+        <section>
+          <h3>Смешанный</h3>
+          <p>Разные размеры, плавные и угловатые кромки. Пример из «Домика с яблоней».</p>
+          <div id="tutorial-mixed" class="tutorial-pieces" role="group" aria-label="Три детали смешанного разреза"></div>
+        </section>
+      </div>
+      <button id="tutorial-finish" class="sample-button" type="button">К уровням</button>
     </div>
   </dialog>
 </body>
